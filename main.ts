@@ -53,4 +53,21 @@ export function report(): string {
     : `OK: ${posts.posts.length}/${MAX_POSTS} replies verified in window, targets unique, likes recorded`;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) console.log(report());
+export function engagementReport(): string {
+  const entry = JSON.parse(readFileSync("ENTRY.json", "utf8"));
+  const replies: Reply[] = entry.replies ?? [];
+  const liked = replies.filter((r) => r.likedTarget).length;
+  const lines = replies.map(
+    (r) => `${r.url} -> target ${r.targetId} at ${r.postedAtUtc} liked=${r.likedTarget}`,
+  );
+  return [
+    `engagement: ${replies.length} replies, ${liked} targets liked`,
+    `likes user-confirmed, independently verified: ${entry.likesIndependentlyVerified === true}`,
+    ...lines,
+  ].join("\n");
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  console.log(report());
+  console.log(engagementReport());
+}
