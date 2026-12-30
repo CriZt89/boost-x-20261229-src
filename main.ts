@@ -53,6 +53,15 @@ export function report(): string {
     : `OK: ${posts.posts.length}/${MAX_POSTS} replies verified in window, targets unique, likes recorded`;
 }
 
+export function playCodes(replies: Reply[]): string[] {
+  const found = new Set<string>();
+  for (const r of replies) {
+    const m = r.text.match(PLAY_CODE);
+    if (m) found.add(m[0]);
+  }
+  return [...found].sort();
+}
+
 export function engagementReport(): string {
   const entry = JSON.parse(readFileSync("ENTRY.json", "utf8"));
   const replies: Reply[] = entry.replies ?? [];
@@ -63,6 +72,7 @@ export function engagementReport(): string {
   return [
     `engagement: ${replies.length} replies, ${liked} targets liked`,
     `likes user-confirmed, independently verified: ${entry.likesIndependentlyVerified === true}`,
+    `play codes: ${playCodes(replies).join(", ")}`,
     ...lines,
   ].join("\n");
 }

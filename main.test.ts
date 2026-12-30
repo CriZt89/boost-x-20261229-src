@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { validateReplies, parseStatusId } from "./main.ts";
+import { validateReplies, parseStatusId, playCodes } from "./main.ts";
 
 const good = {
   url: "https://x.com/skiwmp/status/2138000000000000001",
@@ -14,4 +14,6 @@ assert.ok(validateReplies([{ ...good, postedAtUtc: "2026-12-29T19:00:00.000Z" }]
 assert.ok(validateReplies([{ ...good, likedTarget: false }]).length);
 assert.ok(validateReplies([good, good]).length);
 assert.ok(validateReplies([{ ...good, text: "no code here" }]).length);
+assert.deepEqual(playCodes([good, good]), ["makefun-star-moonbeam-cardinal"]);
+assert.deepEqual(playCodes([{ ...good, text: "plain reply" }]), []);
 console.log("all tests passed");
