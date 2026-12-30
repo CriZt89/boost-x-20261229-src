@@ -42,9 +42,15 @@ export function validateReplies(replies: Reply[]): string[] {
   return problems;
 }
 
+function readJson(name: string): any {
+  const base = process.env.MAKEFUN_BOT_DIR;
+  const path = base ? `${base}/${name}` : new URL(`./${name}`, import.meta.url);
+  return JSON.parse(readFileSync(path as any, "utf8"));
+}
+
 export function report(): string {
-  const posts = JSON.parse(readFileSync("POSTS.json", "utf8"));
-  const entry = JSON.parse(readFileSync("ENTRY.json", "utf8"));
+  const posts = readJson("POSTS.json");
+  const entry = readJson("ENTRY.json");
   const problems = validateReplies(entry.replies ?? []);
   const urls = new Set((entry.replies ?? []).map((r: Reply) => r.url));
   for (const p of posts.posts ?? []) if (!urls.has(p)) problems.push(`POSTS entry missing detail ${p}`);
@@ -63,7 +69,7 @@ export function playCodes(replies: Reply[]): string[] {
 }
 
 export function engagementReport(): string {
-  const entry = JSON.parse(readFileSync("ENTRY.json", "utf8"));
+  const entry = readJson("ENTRY.json");
   const replies: Reply[] = entry.replies ?? [];
   const liked = replies.filter((r) => r.likedTarget).length;
   const lines = replies.map(
